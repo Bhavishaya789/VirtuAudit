@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | VirtuAudit Solutions</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .demo-banner {
+      background: rgba(245,158,11,0.08);
+      border: 1px solid rgba(245,158,11,0.25);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 22px;
+    }
+    .demo-banner-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    .demo-banner p {
+      font-size: 0.75rem;
+      color: var(--text2);
+      line-height: 1.6;
+      margin: 0;
+    }
+    .demo-creds {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .demo-cred-pill {
+      background: rgba(245,158,11,0.1);
+      border: 1px solid rgba(245,158,11,0.2);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.72rem;
+      color: var(--gold);
+      font-family: 'Courier New', monospace;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .demo-cred-pill:hover { background: rgba(245,158,11,0.18); }
+    .demo-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn-demo-login {
+      flex: 1;
+      padding: 8px;
+      font-size: 0.75rem;
+      background: rgba(245,158,11,0.12);
+      color: var(--gold);
+      border: 1px solid rgba(245,158,11,0.25);
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-family: inherit;
+      transition: background 0.2s;
+    }
+    .btn-demo-login:hover { background: rgba(245,158,11,0.2); }
+    .btn-clear-data {
+      flex: 1;
+      padding: 8px;
+      font-size: 0.75rem;
+      background: rgba(244,63,94,0.08);
+      color: var(--danger);
+      border: 1px solid rgba(244,63,94,0.2);
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-family: inherit;
+      transition: background 0.2s;
+    }
+    .btn-clear-data:hover { background: rgba(244,63,94,0.15); }
+  </style>
+</head>
+<body class="auth-body">
+  <div class="auth-wrapper">
+    <div class="auth-card">
+
+      <div class="auth-logo">
+        <img src="logo.png" alt="VirtuAudit">
+        <span>VirtuAudit</span>
+      </div>
+      <p class="auth-subtitle">Financial Compliance & Portfolio Audit Platform</p>
+
+      <!-- Demo notice -->
+      <div class="demo-banner" id="demoBanner">
+        <div class="demo-banner-title">
+          <span>⚡</span> Demo Mode Active
+        </div>
+        <p>
+          We've pre-loaded a demo account so you can explore the platform instantly.
+          Click "Use Demo" to log in, or clear the data and register your own account.
+        </p>
+        <div class="demo-creds">
+          <span class="demo-cred-pill" onclick="fillDemo('email')">demo@virtuaudit.com</span>
+          <span class="demo-cred-pill" onclick="fillDemo('password')">demo123</span>
+        </div>
+        <div class="demo-actions">
+          <button class="btn-demo-login" onclick="loginDemo()">⚡ Use Demo Account</button>
+          <button class="btn-clear-data" onclick="clearDemoData()">🗑 Clear & Use My Data</button>
+        </div>
+      </div>
+
+      <form id="loginForm">
+        <h2>Welcome back</h2>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" class="input-field" required placeholder="name@company.com" autocomplete="email">
+        </div>
+
+        <div class="form-group">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <label for="password">Password</label>
+            <a href="forgot-password.html" style="font-size:0.72rem;color:var(--primary);text-decoration:none;font-weight:500;">Forgot password?</a>
+          </div>
+          <input type="password" id="password" class="input-field" required placeholder="••••••••" autocomplete="current-password">
+        </div>
+
+        <button type="submit" class="btn btn-primary full-width auth-btn">Sign In →</button>
+        <p id="errorMsg" class="error-msg">Invalid email or password. Please try again.</p>
+      </form>
+
+      <p class="auth-footer" style="margin-top:20px;">
+        Don't have an account? <a href="register.html">Create one</a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const DEMO_EMAIL    = 'demo@virtuaudit.com';
+    const DEMO_PASSWORD = 'demo123';
+    const DEMO_NAME     = 'Demo User';
+
+    // Seed demo account if not already present
+    function seedDemoData() {
+      const users = JSON.parse(localStorage.getItem('va_users') || '{}');
+      if (!users[DEMO_EMAIL]) {
+        users[DEMO_EMAIL] = { name: DEMO_NAME, password: DEMO_PASSWORD, isDemo: true };
+        localStorage.setItem('va_users', JSON.stringify(users));
+      }
+    }
+
+    // Fill field on pill click
+    function fillDemo(field) {
+      if (field === 'email')    document.getElementById('email').value    = DEMO_EMAIL;
+      if (field === 'password') document.getElementById('password').value = DEMO_PASSWORD;
+    }
+
+    // One-click demo login
+    function loginDemo() {
+      localStorage.setItem('virtuaudit_auth', 'true');
+      localStorage.setItem('virtuaudit_user', DEMO_EMAIL);
+      localStorage.setItem('va_is_demo', 'true');
+      window.location.href = 'index.html';
+    }
+
+    // Clear demo data and hide banner
+    function clearDemoData() {
+      if (!confirm('This will remove the demo account. You can register your own account after. Continue?')) return;
+      const users = JSON.parse(localStorage.getItem('va_users') || '{}');
+      delete users[DEMO_EMAIL];
+      localStorage.setItem('va_users', JSON.stringify(users));
+      localStorage.removeItem('va_is_demo');
+      localStorage.removeItem('virtuaudit_auth');
+      localStorage.removeItem('virtuaudit_user');
+      // Hide banner
+      document.getElementById('demoBanner').style.display = 'none';
+      // Show success msg
+      const msg = document.createElement('p');
+      msg.style.cssText = 'text-align:center;font-size:0.8rem;color:var(--success);margin-bottom:16px;padding:10px;background:rgba(16,185,129,0.08);border-radius:8px;border:1px solid rgba(16,185,129,0.2);';
+      msg.textContent = '✓ Demo data cleared. Register your own account below.';
+      document.getElementById('loginForm').before(msg);
+    }
+
+    // Normal login
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email    = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const users    = JSON.parse(localStorage.getItem('va_users') || '{}');
+      const user     = users[email];
+      const valid    = user ? user.password === password : (email && password.length >= 6);
+      if (valid) {
+        localStorage.setItem('virtuaudit_auth', 'true');
+        localStorage.setItem('virtuaudit_user', email);
+        if (user?.isDemo) {
+          localStorage.setItem('va_is_demo', 'true');
+        } else {
+          localStorage.removeItem('va_is_demo'); // real user — never show demo banner
+        }
+        window.location.href = 'index.html';
+      } else {
+        document.getElementById('errorMsg').style.display = 'block';
+      }
+    });
+
+    // Init on load
+    seedDemoData();
+  </script>
+</body>
+</html>

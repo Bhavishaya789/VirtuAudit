@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | VirtuAudit Solutions</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</head>
+<body class="auth-body">
+  <div class="auth-wrapper">
+    <div class="auth-card">
+
+      <div class="auth-logo">
+        <img src="logo.png" alt="VirtuAudit">
+        <span>VirtuAudit</span>
+      </div>
+      <p class="auth-subtitle">Financial Compliance & Portfolio Audit Platform</p>
+
+      <!-- Step dots -->
+      <div class="step-dots">
+        <div class="step-dot active" id="dot1"></div>
+        <div class="step-dot" id="dot2"></div>
+      </div>
+
+      <!-- Step 1 -->
+      <div id="step1">
+        <h2>Create Account</h2>
+        <form id="registerForm">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="fullName" class="input-field" required placeholder="John Doe">
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="email" class="input-field" required placeholder="name@company.com">
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="password" class="input-field" required placeholder="Min. 6 characters">
+          </div>
+          <div class="form-group">
+            <label>Confirm Password</label>
+            <input type="password" id="confirmPassword" class="input-field" required placeholder="Repeat password">
+          </div>
+          <button type="submit" class="btn btn-primary full-width auth-btn" id="sendOtpBtn">
+            Send Verification Code →
+          </button>
+          <p id="errorMsg" class="error-msg"></p>
+        </form>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="step2" style="display:none">
+        <h2>Verify Email</h2>
+        <p style="color:var(--text3);font-size:0.83rem;margin-bottom:20px;line-height:1.6;">
+          We sent a 6-digit code to<br>
+          <strong style="color:var(--text)" id="emailDisplay"></strong>
+        </p>
+        <div class="form-group">
+          <label>Verification Code</label>
+          <input type="text" id="otpInput" class="input-field otp-input" maxlength="6" placeholder="000000">
+        </div>
+        <button class="btn btn-primary full-width auth-btn" id="verifyOtpBtn">
+          Verify & Create Account →
+        </button>
+        <p id="otpError" class="error-msg"></p>
+        <p style="text-align:center;margin-top:14px;font-size:0.8rem;color:var(--text3);">
+          Didn't receive it? <a href="#" id="resendBtn" style="color:var(--primary);text-decoration:none;font-weight:500;">Resend code</a>
+        </p>
+      </div>
+
+      <p class="auth-footer">
+        Already have an account? <a href="login.html">Sign in</a>
+      </p>
+    </div>
+  </div>
+
+<script>
+(async function () {
+  let cfg = {};
+  try {
+    const res = await fetch('/config/email');
+    cfg = await res.json();
+    emailjs.init({ publicKey: cfg.public_key });
+  } catch (e) { console.error('Email config failed:', e); }
+
+  let generatedOtp = "";
+  let pendingUser  = {};
+
+  function generateOtp() { return Math.floor(100000 + Math.random() * 900000).toString(); }
+
+  function showError(id, msg) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+  function hideError(id) { document.getElementById(id).style.display = 'none'; }
+
+  function setStep(n) {
+    document.getElementById('step1').style.display = n === 1 ? 'block' : 'none';
+    document.getElementById('step2').style.display = n === 2 ? 'block' : 'none';
+    document.getElementById('dot1').className = 'step-dot' + (n === 1 ? ' active' : '');
+    document.getElementById('dot2').className = 'step-dot' + (n === 2 ? ' active' : '');
+  }
+
+  document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideError('errorMsg');
+
+    const name     = document.getElementById('fullName').value.trim();
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const confirm  = document.getElementById('confirmPassword').value;
+
+    if (password.length < 6) return showError('errorMsg', 'Password must be at least 6 characters.');
+    if (password !== confirm) return showError('errorMsg', 'Passwords do not match.');
+
+    const users = JSON.parse(localStorage.getItem('va_users') || '{}');
+    if (users[email]) return showError('errorMsg', 'An account with this email already exists.');
+
+    const btn = document.getElementById('sendOtpBtn');
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+
+    generatedOtp = generateOtp();
+    pendingUser  = { name, email, password };
+
+    try {
+      await emailjs.send(cfg.service_id, cfg.otp_template_id, {
+        to_name: name, to_email: email,
+        passcode: generatedOtp, otp_code: generatedOtp,
+        app_name: 'VirtuAudit Solutions'
+      });
+      document.getElementById('emailDisplay').textContent = email;
+      setStep(2);
+    } catch (err) {
+      console.error(err);
+      showError('errorMsg', 'Failed to send code: ' + (err?.text || err?.message || 'Unknown error'));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Send Verification Code →';
+    }
+  });
+
+  document.getElementById('verifyOtpBtn').addEventListener('click', async () => {
+    hideError('otpError');
+    const entered = document.getElementById('otpInput').value.trim();
+    if (entered !== generatedOtp) return showError('otpError', 'Incorrect code. Please try again.');
+
+    const btn = document.getElementById('verifyOtpBtn');
+    btn.disabled = true;
+    btn.textContent = 'Creating account...';
+
+    const users = JSON.parse(localStorage.getItem('va_users') || '{}');
+    users[pendingUser.email] = { name: pendingUser.name, password: pendingUser.password };
+    localStorage.setItem('va_users', JSON.stringify(users));
+
+    try {
+      await emailjs.send(cfg.service_id, cfg.welcome_template_id, {
+        to_name: pendingUser.name, to_email: pendingUser.email,
+        app_name: 'VirtuAudit Solutions',
+        login_url: window.location.origin + '/static/login.html'
+      });
+    } catch (err) { console.warn('Welcome email failed:', err); }
+
+    localStorage.setItem('virtuaudit_auth', 'true');
+    localStorage.setItem('virtuaudit_user', pendingUser.email);
+    window.location.href = 'index.html';
+  });
+
+  document.getElementById('resendBtn').addEventListener('click', async (e) => {
+    e.preventDefault();
+    generatedOtp = generateOtp();
+    try {
+      await emailjs.send(cfg.service_id, cfg.otp_template_id, {
+        to_name: pendingUser.name, to_email: pendingUser.email,
+        passcode: generatedOtp, otp_code: generatedOtp,
+        app_name: 'VirtuAudit Solutions'
+      });
+      document.getElementById('otpInput').value = '';
+      hideError('otpError');
+      alert('New code sent!');
+    } catch (err) { showError('otpError', 'Resend failed: ' + (err?.text || 'Try again.')); }
+  });
+})();
+</script>
+</body>
+</html>

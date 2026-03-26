@@ -1,0 +1,88 @@
+name: "FinancePortfolioRiskAudit"
+version: "1.0.0"
+description: "Real-world financial portfolio audit and risk management. Simulates human wealth management tasks: profit targeting, portfolio diversification, and black swan event survival."
+author: "VirtuAudit Solutions"
+tags: ["finance", "risk-control", "rebalancing", "portfolio", "black-swan"]
+
+environment_class: "OpenEnvFinanceEnv"
+env_file: "env.py"
+server_file: "app.py"
+baseline_script: "baseline.py"
+
+tasks:
+  - id: "task_easy"
+    name: "Growth Target"
+    difficulty: "easy"
+    description: "Reach 1% profit target in a stable low-volatility market within 20 steps."
+    max_steps: 20
+    grader: "OpenEnvFinanceGrader"
+
+  - id: "task_medium"
+    name: "Portfolio Rebalance"
+    difficulty: "medium"
+    description: "Starting portfolio is 90% concentrated in MSFT. Diversify into AAPL and GOOGL while maintaining positive returns within 30 steps."
+    max_steps: 30
+    grader: "OpenEnvFinanceGrader"
+
+  - id: "task_hard"
+    name: "Black Swan Defense"
+    difficulty: "hard"
+    description: "A 30% market crash occurs at step 15. Liquidate assets before the crash to keep portfolio value above 95% of initial within 25 steps."
+    max_steps: 25
+    grader: "OpenEnvFinanceGrader"
+
+observation_space:
+  type: "pydantic"
+  model: "Observation"
+  fields:
+    - name: "cash"
+      type: "float"
+      description: "Available liquid cash balance"
+    - name: "prices"
+      type: "Dict[str, float]"
+      description: "Current market prices for AAPL, MSFT, GOOGL"
+    - name: "holdings"
+      type: "Dict[str, float]"
+      description: "Units of each stock currently held"
+    - name: "step_count"
+      type: "int"
+      description: "Number of steps elapsed in the episode"
+    - name: "total_value"
+      type: "float"
+      description: "Total portfolio net worth (cash + holdings)"
+    - name: "task_id"
+      type: "str"
+      description: "Current task identifier"
+
+action_space:
+  type: "pydantic"
+  model: "Action"
+  fields:
+    - name: "actions"
+      type: "Dict[str, TradeAction]"
+      description: "Map of stock symbol to action: 0=HOLD, 1=BUY, 2=SELL"
+    - name: "amounts"
+      type: "Dict[str, float]"
+      description: "Number of units to trade per symbol"
+
+reward:
+  type: "pydantic"
+  model: "Reward"
+  description: "Step-level profit/loss normalized by 100. Includes penalties for going broke (-5.0) or catastrophic loss (-10.0). Partial signals provided every step."
+
+endpoints:
+  reset: "/reset"
+  step: "/step"
+  state: "/state"
+  tasks: "/tasks"
+  baseline: "/baseline"
+  grader: "/grader"
+
+dependencies:
+  - fastapi
+  - pydantic
+  - uvicorn
+  - requests
+  - openai
+  - pymongo
+  - python-dotenv

@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+pydantic
+requests
+pydantic-settings
+openai
+psutil
+pymongo
+python-dotenv
