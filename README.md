@@ -1,3 +1,14 @@
+<<<<<<< HEAD
+---
+title: VirtuAudit
+emoji: 📊
+colorFrom: green
+colorTo: indigo
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # OpenEnv: Financial Portfolio Risk Audit
 
 ## Overview
@@ -121,3 +132,6 @@ Scores produced by the included `baseline.py` rule-based fallback agent:
 | `OPENAI_API_KEY` | For LLM baseline | OpenAI API key |
 | `MONGO_URI` | Optional | MongoDB Atlas connection string |
 | `MONGO_DB_NAME` | Optional | Database name (default: `virtuaudit`) |
+=======
+# VirtuAudit
+>>>>>>> ecd1ee8b230e75bd23b72961ad5dcd884f128fef
