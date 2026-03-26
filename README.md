@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 ---
 title: VirtuAudit
 emoji: 📊
@@ -101,21 +100,18 @@ docker run -p 7860:7860 \
 ### Manual
 ```bash
 pip install -r requirements.txt
-cp .env.example .env   # fill in your credentials
+cp .env.example .env
 uvicorn app:app --host 0.0.0.0 --port 7860
 ```
 
 ### Run Baseline
 ```bash
-# Requires server running on port 7860
 python baseline.py
 ```
 
 ---
 
 ## Baseline Scores
-
-Scores produced by the included `baseline.py` rule-based fallback agent:
 
 | Task | Score |
 |:---|:---|
@@ -132,6 +128,3 @@ Scores produced by the included `baseline.py` rule-based fallback agent:
 | `OPENAI_API_KEY` | For LLM baseline | OpenAI API key |
 | `MONGO_URI` | Optional | MongoDB Atlas connection string |
 | `MONGO_DB_NAME` | Optional | Database name (default: `virtuaudit`) |
-=======
-# VirtuAudit
->>>>>>> ecd1ee8b230e75bd23b72961ad5dcd884f128fef
