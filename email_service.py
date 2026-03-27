@@ -44,5 +44,5 @@ def send_welcome(to_email: str, to_name: str) -> bool:
         "to_email":  to_email,
         "to_name":   to_name,
         "app_name":  "VirtuAudit Solutions",
-        "login_url": "http://localhost:7860/static/login.html"
+        "login_url": os.getenv("APP_URL", "https://huggingface.co/spaces/Bhavishya720/VirtuAudit")
     })

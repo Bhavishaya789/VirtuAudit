@@ -52,9 +52,39 @@
           <option value="task_medium">Task Medium — Volatility Rebalancing</option>
           <option value="task_hard">Task Hard — Black Swan Defense</option>
         </select>
+        <button class="btn btn-secondary btn-sm" id="configBtn">⚙ Configure</button>
         <button class="btn btn-primary" id="resetBtn">↺ Reset</button>
         <button class="btn btn-secondary" id="baselineBtn">⚡ Run Baseline</button>
       </div>
+    </div>
+
+    <!-- CONFIGURE PANEL -->
+    <div id="configPanel" style="display:none;background:var(--card);border:1px solid var(--border2);border-radius:var(--radius);padding:20px;margin-bottom:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h2 style="font-size:0.95rem;font-weight:700;">Portfolio Configuration</h2>
+        <button onclick="document.getElementById('configPanel').style.display='none'" style="background:none;border:none;color:var(--text2);cursor:pointer;font-size:1.1rem;">✕</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;flex-wrap:wrap;">
+        <div class="form-group">
+          <label>Starting Cash Liquidity ($)</label>
+          <input type="number" id="configCash" class="input-field" placeholder="e.g. 10000" min="100" step="100">
+        </div>
+        <div class="form-group">
+          <label>Select Companies for NAV</label>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;color:var(--text);text-transform:none;letter-spacing:0;font-weight:400;cursor:pointer;">
+              <input type="checkbox" id="chkAAPL" value="AAPL" checked style="accent-color:var(--primary);width:15px;height:15px;"> AAPL — Apple Inc.
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;color:var(--text);text-transform:none;letter-spacing:0;font-weight:400;cursor:pointer;">
+              <input type="checkbox" id="chkMSFT" value="MSFT" checked style="accent-color:var(--primary);width:15px;height:15px;"> MSFT — Microsoft
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;color:var(--text);text-transform:none;letter-spacing:0;font-weight:400;cursor:pointer;">
+              <input type="checkbox" id="chkGOOGL" value="GOOGL" checked style="accent-color:var(--primary);width:15px;height:15px;"> GOOGL — Alphabet
+            </label>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:16px;" id="applyConfigBtn">Apply & Reset Environment</button>
     </div>
 
     <!-- KPI CARDS -->
@@ -63,21 +93,21 @@
         <div class="kpi-icon kpi-icon-green">💵</div>
         <div>
           <div class="kpi-label">Cash Liquidity</div>
-          <div class="kpi-value" id="cashBalance">$0.00</div>
+          <div class="kpi-value" id="cashBalance">—</div>
         </div>
       </div>
       <div class="kpi-card">
         <div class="kpi-icon kpi-icon-blue">📈</div>
         <div>
           <div class="kpi-label">Net Asset Value</div>
-          <div class="kpi-value" id="netAssetValue">$0.00</div>
+          <div class="kpi-value" id="netAssetValue">—</div>
         </div>
       </div>
       <div class="kpi-card">
         <div class="kpi-icon kpi-icon-gold">💰</div>
         <div>
           <div class="kpi-label">Cumulative P&L</div>
-          <div class="kpi-value" id="cumulativeProfit">$0.00</div>
+          <div class="kpi-value" id="cumulativeProfit">—</div>
         </div>
       </div>
       <div class="kpi-card">

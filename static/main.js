@@ -27,7 +27,38 @@ document.addEventListener('DOMContentLoaded', () => {
         window.location.href = 'register.html';
     };
 
-    // ── State ──
+    // ── Config panel ──
+    let userCash = null;
+    let selectedSymbols = ['AAPL', 'MSFT', 'GOOGL'];
+
+    document.getElementById('configBtn').onclick = () => {
+        const panel = document.getElementById('configPanel');
+        panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+    };
+
+    document.getElementById('applyConfigBtn').onclick = () => {
+        const cashVal = parseFloat(document.getElementById('configCash').value);
+        if (cashVal && cashVal >= 100) userCash = cashVal;
+
+        selectedSymbols = ['AAPL', 'MSFT', 'GOOGL'].filter(s =>
+            document.getElementById('chk' + s).checked
+        );
+        if (selectedSymbols.length === 0) {
+            showToast('Select at least one company', 'error');
+            return;
+        }
+
+        document.getElementById('configPanel').style.display = 'none';
+
+        // Update trade symbol dropdown to only show selected companies
+        const tradeSymbol = document.getElementById('tradeSymbol');
+        tradeSymbol.innerHTML = selectedSymbols.map(s =>
+            `<option value="${s}">${s}</option>`
+        ).join('');
+
+        showToast('Configuration applied', 'success');
+        resetEnv();
+    };
     let currentObs = null;
     let selectedAction = 1; // BUY default
     let portfolioHistory = [];
@@ -221,11 +252,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ── UI Updates ──
     function updateKPIs(state, grader) {
+        if (!currentObs) return;
         const profit = state.cumulative_reward;
+        const cash = currentObs.cash;
+        const nav = selectedSymbols.reduce((sum, s) => {
+            return sum + (currentObs.prices[s] ?? 0) * (currentObs.holdings[s] ?? 0);
+        }, cash);
+
         document.getElementById('cashBalance').textContent =
-            '$' + (currentObs?.cash ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 });
+            '$' + cash.toLocaleString(undefined, { minimumFractionDigits: 2 });
         document.getElementById('netAssetValue').textContent =
-            '$' + (state.current_value ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 });
+            '$' + nav.toLocaleString(undefined, { minimumFractionDigits: 2 });
         document.getElementById('cumulativeProfit').innerHTML =
             `<span class="${profit >= 0 ? 'positive' : 'negative'}">
                 ${profit >= 0 ? '+' : ''}$${profit.toLocaleString(undefined, { minimumFractionDigits: 2 })}
@@ -239,24 +276,28 @@ document.addEventListener('DOMContentLoaded', () => {
     function updateHoldings(obs) {
         const tbody = document.getElementById('holdingsTable');
         tbody.innerHTML = '';
-        for (const symbol of ['AAPL', 'MSFT', 'GOOGL']) {
+        const navOfSelected = selectedSymbols.reduce((sum, s) =>
+            sum + (obs.prices[s] ?? 0) * (obs.holdings[s] ?? 0), obs.cash);
+        for (const symbol of selectedSymbols) {
             const price = obs.prices[symbol] ?? 0;
             const qty = obs.holdings[symbol] ?? 0;
             const val = price * qty;
-            const weight = obs.total_value > 0 ? (val / obs.total_value * 100) : 0;
+            const weight = navOfSelected > 0 ? (val / navOfSelected * 100) : 0;
             tbody.innerHTML += `
-                <tr>
-                    <td>${symbol}</td>
-                    <td>$${price.toFixed(2)}</td>
-                    <td>${qty.toFixed(2)} units</td>
-                    <td class="${val > 0 ? 'positive' : 'neutral'}">$${val.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                    <td>
-                        <div class="weight-bar">
-                            <div class="weight-fill" style="width:${Math.min(weight, 100).toFixed(1)}px"></div>
-                            <span style="font-size:0.75rem;color:var(--text-muted)">${weight.toFixed(1)}%</span>
-                        </div>
-                    </td>
-                </tr>`;
+                    <tr>
+                        <td>${symbol}</td>
+                        <td>$${price.toFixed(2)}</td>
+                        <td>${qty.toFixed(2)} units</td>
+                        <td class="${val > 0 ? 'positive' : 'neutral'}">$${val.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                        <td>
+                            <div class="weight-bar">
+                                <div class="weight-track">
+                                    <div class="weight-fill" style="width:${Math.min(weight, 100).toFixed(1)}%"></div>
+                                </div>
+                                <span class="weight-pct">${weight.toFixed(1)}%</span>
+                            </div>
+                        </td>
+                    </tr>`;
         }
     }
 
@@ -297,6 +338,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('baselineBtn').addEventListener('click', runBaseline);
     document.getElementById('refreshBtn').addEventListener('click', fetchState);
 
-    // ── Init ──
-    resetEnv();
+    // ── Init — don't auto-reset, show blank until user configures ──
+    // resetEnv() is called only when user clicks Reset or Apply Config
 });
